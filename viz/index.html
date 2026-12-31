@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shard Sorting Office</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+
+<header class="masthead">
+  <div class="masthead-name">
+    <h1>Shard Sorting Office</h1>
+    <p>Every row is a parcel. Every Postgres database is a bin.</p>
+  </div>
+  <span class="stamp is-down" id="conn" role="status">OFFLINE</span>
+  <dl class="facts">
+    <div><dt>Sorting by</dt><dd id="factRule">modulo</dd></div>
+    <div><dt>Active shards</dt><dd id="factBins">3</dd></div>
+    <div><dt>Users on file</dt><dd id="factRows">0</dd></div>
+    <div class="facts-wide"><dt>Address rule</dt><dd id="factFormula">shard = (user_id % 3) + 1</dd></div>
+  </dl>
+</header>
+
+<main class="office">
+  <section class="counter" aria-label="Service counter">
+    <div class="station" role="group" aria-labelledby="hPost">
+      <h2 id="hPost">Post rows</h2>
+      <button class="key key-post" id="btnPostOne">Post one user</button>
+      <button class="key" id="btnPostBulk">Post 10,000 users</button>
+      <div class="bulk" id="bulkBox" hidden>
+        <progress id="bulkMeter" max="100" value="0" aria-label="Bulk insert"></progress>
+        <p><b id="bulkCount">0 / 10,000</b> <span id="bulkRate"></span></p>
+      </div>
+    </div>
+
+    <div class="station" role="group" aria-labelledby="hRule">
+      <h2 id="hRule">Sorting rule</h2>
+      <button class="key key-rule" id="btnByModulo" aria-pressed="true">Modulo</button>
+      <button class="key key-rule" id="btnByRing" aria-pressed="false">Hash ring</button>
+    </div>
+
+    <div class="station station-find" role="group" aria-labelledby="hFind">
+      <h2 id="hFind">Look up</h2>
+      <form id="findForm" novalidate>
+        <input type="number" id="findId" min="1" placeholder="User ID" aria-label="User ID">
+        <button class="key" id="btnFind">Find user</button>
+      </form>
+      <div class="pair">
+        <button class="key" id="btnShowTen">Show 10 users</button>
+        <button class="key" id="btnTally">Tally every bin</button>
+      </div>
+    </div>
+
+    <div class="station" role="group" aria-labelledby="hBins">
+      <h2 id="hBins">Bins</h2>
+      <button class="key key-open" id="btnOpenBin">Open one more bin</button>
+      <button class="key key-quiet" id="btnEmpty">Empty all bins</button>
+      <div class="ask" id="emptyAsk" role="group" aria-label="Confirm emptying" hidden>
+        <p>Delete every row and go back to 3 bins?</p>
+        <div class="pair">
+          <button class="key key-post" id="btnEmptyYes">Yes, empty them</button>
+          <button class="key" id="btnEmptyNo">Keep them</button>
+        </div>
+      </div>
+    </div>
+    <p class="hold" id="holdNotice" role="status" hidden>Writes are on hold while rows are re-sorted.</p>
+  </section>
+
+  <section class="verdict" aria-labelledby="hMoved">
+    <div class="verdict-count">
+      <h2 id="hMoved">Rows moved</h2>
+      <p class="verdict-num" id="movedNum">0</p>
+    </div>
+    <div class="verdict-detail">
+      <p class="verdict-line" id="movedLine">No re-sort yet. Fill the bins, then open one more.</p>
+      <progress id="movedMeter" max="100" value="0" aria-label="Migration"></progress>
+      <p class="verdict-rules" id="movedRules"></p>
+    </div>
+    <p class="verdict-check" id="movedCheck" hidden></p>
+  </section>
+
+  <div class="floor">
+    <section class="dial" id="dial" aria-label="Hash ring" hidden>
+      <h2>Hash ring</h2>
+      <svg id="dialSvg" viewBox="0 0 400 400" role="img" aria-label="Hash ring dial, each arc coloured by the shard that owns it"></svg>
+      <p class="dial-key" id="dialKey">No key yet</p>
+      <ul class="legend" id="dialLegend"></ul>
+      <p id="dialNote">Each arc is owned by the virtual node at its clockwise end.</p>
+    </section>
+
+    <section class="hall" id="hall" aria-label="Shards">
+      <div class="desk" id="desk"><b>Router</b> <span id="deskRule">reads each address by modulo</span></div>
+      <div class="bins" id="bins"></div>
+      <div class="share">
+        <h2>Balance across shards</h2>
+        <p id="shareNote">No users yet</p>
+        <div class="share-track" id="shareBar"></div>
+      </div>
+      <div class="parcels" id="parcels" aria-hidden="true"></div>
+    </section>
+  </div>
+
+  <div class="ledger">
+    <section class="sheet">
+      <h2>Routing slip</h2>
+      <pre id="slip">Nothing sorted yet.</pre>
+    </section>
+    <section class="sheet">
+      <h2>Counter receipt</h2>
+      <div class="scroll" id="receipt" aria-live="polite"><p>Post, find or tally, and the answer prints here.</p></div>
+    </section>
+    <section class="sheet">
+      <h2>Day book</h2>
+      <div class="scroll" id="daybook" role="log" aria-label="Event log" tabindex="-1"></div>
+    </section>
+  </div>
+</main>
+<script src="/app.js"></script>
+</html>

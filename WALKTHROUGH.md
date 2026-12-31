@@ -1,0 +1,7 @@
+# Walkthrough: check I understand it
+
+Answer these without looking at the code. Then check against the code and the running demo.
+
+1. Choose "Hash ring", click "Empty all bins", then do two runs, with a "Empty all bins" between them. Run A: click "Post 10,000 users", then "Open one more bin" twice. Run B: click "Open one more bin" twice while the cluster is empty, then "Post 10,000 users". Will the five cards show the same counts after both runs, and what decides that? In run A, can shard 4 gain rows during the second add, and can one row be moved by both adds?
+2. Start the lab with `PACE_MS=1000 make up`. Choose "Modulo", click "Empty all bins", "Post 10,000 users", then "Open one more bin". While the counter reads "Moving X / Y rows", click "Tally every bin", then search id `3`. How does the "Users on file" total compare with the sum of the per-shard lines, in terms of X? Which shard or shards get the SELECT for id `3`, and would your answer be the same for every point in the copy?
+3. Set up the same slow migration as in question 2, and run `docker compose stop shard-4` about halfway through. Wait for the error, then run `docker compose start shard-4` and leave `app` alone. Does the migration carry on by itself, what do the "Active shards" count and the "Post one user" button show, and what would `curl -X POST localhost:8001/api/users` return? Then restart only `app`: what happens to the rows that had already been copied, and why does none of them end up twice on one shard or on two shards?
